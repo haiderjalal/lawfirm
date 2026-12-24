@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import type { Role } from '@/lib/constants';
@@ -9,8 +10,11 @@ export type Profile = {
   role: Role;
 };
 
-/** Returns the signed-in user's profile, or redirects to /login. */
-export async function getSessionProfile(): Promise<{ supabase: ReturnType<typeof createClient>; profile: Profile }> {
+/**
+ * Returns the signed-in user's profile, or redirects to /login.
+ * Wrapped in React `cache` so the layout and the page share one auth and profile lookup per request.
+ */
+export const getSessionProfile = cache(async (): Promise<{ supabase: ReturnType<typeof createClient>; profile: Profile }> => {
   const supabase = createClient();
   const {
     data: { user },
@@ -25,7 +29,7 @@ export async function getSessionProfile(): Promise<{ supabase: ReturnType<typeof
 
   if (!profile) redirect('/login');
   return { supabase, profile: profile as Profile };
-}
+});
 
 /** Use in pages/actions that only some roles may use. Redirects with a message otherwise. */
 export function requireRole(profile: Profile, allowed: Role[], fallback = '/') {

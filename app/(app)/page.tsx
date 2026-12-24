@@ -17,8 +17,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
   const now = new Date();
   const inTwoWeeks = new Date(now.getTime() + 14 * 86400000).toISOString();
 
-  const [casesRes, hearingsRes, deadlinesRes, inquiriesRes, conflictsRes, draftsRes] = await Promise.all([
-    supabase.from('cases').select('id, status, branch, lead_lawyer_id, profiles!cases_lead_lawyer_id_fkey(full_name)'),
+  const [casesRes, staffRes, hearingsRes, deadlinesRes, inquiriesRes, conflictsRes, draftsRes] = await Promise.all([
+    // Only the columns the metrics use; names come from the small profiles lookup below.
+    supabase.from('cases').select('status, branch, lead_lawyer_id'),
+    supabase.from('profiles').select('id, full_name'),
     supabase
       .from('hearings')
       .select('id, hearing_date, court_room, location, cases(id, reference_no, title)')
@@ -46,12 +48,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
   const cases = (casesRes.data ?? []) as any[];
   const count = (s: string) => cases.filter((c) => c.status === s).length;
 
+  const staffNames = new Map<string, string>(
+    ((staffRes.data ?? []) as { id: string; full_name: string }[]).map((p) => [p.id, p.full_name]),
+  );
+
   // Lawyer workload (open matters per lead lawyer)
   const workload = new Map<string, { name: string; open: number }>();
   for (const c of cases) {
     if (c.status === 'closed') continue;
     const key = c.lead_lawyer_id ?? 'unassigned';
-    const name = c.profiles?.full_name || 'Unassigned';
+    const name = (c.lead_lawyer_id && staffNames.get(c.lead_lawyer_id)) || 'Unassigned';
     const row = workload.get(key) ?? { name, open: 0 };
     row.open += 1;
     workload.set(key, row);
