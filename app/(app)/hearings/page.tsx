@@ -96,7 +96,7 @@ export default async function HearingsPage({ searchParams }: { searchParams: { c
             <h2>Calendar sync</h2>
             <p className="small muted" style={{ marginTop: 0 }}>
               Subscribe in Google Calendar, Outlook or Apple Calendar (“add by URL”). It lists your scheduled hearings and pending deadlines.
-              Hearings are not auto-reminded by email yet, so keep the app open or subscribe your calendar.
+              The assigned lawyer also gets an email reminder 7, 3 and 1 days before each hearing.
             </p>
             {feedUrl ? (
               <>

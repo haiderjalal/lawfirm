@@ -124,5 +124,6 @@ Clients (role `client`) have no portal in this build, so they see nothing.
 - No AI features in this build. The proposal makes research and drafting AI outputs depend on licensed sources and lawyer review; these need a provider decision first.
 - No billing, accounting or client-funds ledger yet (Phase 2).
 - Holiday calendars and automatic escalation emails are not built. Overdue items are flagged on the dashboard and calendar.
+- Email reminders: a daily Vercel Cron job (`/api/reminders`) emails the assigned lawyer 7, 3 and 1 days before hearings and pending deadlines. Each reminder is logged in `reminders_sent` so it is sent once. The database functions `due_reminders` and `mark_reminder_sent` check the job secret stored in Vault (migration `0003_reminders.sql`).
 - Export is Word-compatible HTML (opens in Word); true `.docx` generation needs a library choice.
-- Email/SMS/WhatsApp reminders are not built; the calendar ICS feed is the reminder channel.
+- SMS and WhatsApp reminders are not built. Email reminders are built (see above); the calendar ICS feed is an additional channel.

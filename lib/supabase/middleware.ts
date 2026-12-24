@@ -1,7 +1,8 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PUBLIC_PATHS = ['/login', '/api/calendar.ics'];
+// The reminder route checks its own bearer secret, since Vercel Cron has no user session.
+const PUBLIC_PATHS = ['/login', '/api/calendar.ics', '/api/reminders'];
 
 /** Refreshes the Supabase session on every request and enforces sign-in. */
 export async function updateSession(request: NextRequest) {

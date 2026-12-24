@@ -45,8 +45,18 @@ Environment variables:
 | `NEXT_PUBLIC_SITE_URL` | Public URL, used to build the calendar feed link (e.g. `https://lawfirm.example.com`) |
 | `FIRM_TIMEZONE` | Display time zone (default `Asia/Karachi`) |
 | `FIRM_UTC_OFFSET` | Offset used to read form times (default `+05:00`; Asia/Karachi has no DST) |
+| `RESEND_API_KEY` | Email provider key for reminders (Resend) |
+| `REMINDER_FROM_EMAIL` | Sender address, on a domain verified in Resend |
+| `CRON_SECRET` | Random string (32+ characters). Vercel Cron sends it to `/api/reminders`; it must match the Vault secret |
 
-Never put the `service_role` key in this app. Everything runs as the signed-in user, so RLS applies.
+Never put the `service_role` key in this app. Everything runs as the signed-in user, so RLS applies. The reminder job is the one exception to "signed-in user": it calls database functions that check `CRON_SECRET` themselves.
+
+### Email reminders setup
+1. Run `supabase/migrations/0003_reminders.sql` in the SQL Editor.
+2. Store the job secret in Vault (SQL Editor, same value as `CRON_SECRET`):
+   `select vault.create_secret('<your CRON_SECRET value>', 'reminder_cron_secret');`
+3. Set `RESEND_API_KEY`, `REMINDER_FROM_EMAIL` and `CRON_SECRET` in Vercel → Project Settings → Environment Variables.
+4. Deploy. `vercel.json` runs the job daily at 04:00 UTC (09:00 Asia/Karachi). To test it, call `GET /api/reminders` with `Authorization: Bearer <CRON_SECRET>`.
 
 ### 3. Create the first admin
 1. Invite or sign up the first user in Supabase. The **first profile created becomes admin** automatically.
@@ -95,7 +105,7 @@ middleware.ts            session refresh and sign-in gate
 
 - Export is **Word-compatible HTML** (`.doc`). It opens in Word. True `.docx` generation needs a library choice and is not included.
 - Urdu rendering depends on the reader's installed fonts. The layout is right-to-left; PDF output uses the browser's print engine.
-- Reminders are shown on the dashboard and in the calendar feed. Email, SMS and WhatsApp reminders are not built.
+- Reminders are shown on the dashboard and in the calendar feed, and emailed to the assigned lawyer 7, 3 and 1 days before. SMS and WhatsApp reminders are not built.
 - No holiday calendar. The deadline form warns that holidays must be checked manually.
 - Roles are fixed (seven built-in roles), not custom roles.
 - Multi-factor authentication is not enforced in the app. Enable it in Supabase Auth settings.
