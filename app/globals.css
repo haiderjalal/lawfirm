@@ -116,9 +116,6 @@ main { padding: 32px 40px 72px; max-width: 1240px; width: 100%; }
 @media (max-width: 1100px) { .grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
   .grid.two, .grid.three, .grid.four { grid-template-columns: 1fr; }
-  .shell { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; }
-  main { padding: 22px 18px 48px; }
 }
 
 /* Stat tiles */
@@ -269,8 +266,124 @@ form.inline { display: inline; }
 .login-card h1 { font-size: 1.4rem; }
 .login-card button[type='submit'] { width: 100%; padding: 11px 16px; margin-top: 4px; }
 
+/* Active sidebar item */
+.sidebar nav a[aria-current='page'] {
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 #60a5fa;
+}
+
+/* Page entrance and micro-interactions */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.page-enter { animation: rise .32s cubic-bezier(.2, .7, .2, 1) both; }
+.card, .stat, .table-wrap { animation: fade .3s ease both; }
+button:active, .btn:active { transform: scale(.98); }
+.quick-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.quick-actions a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--brand-2); font-size: .88rem; font-weight: 600; box-shadow: var(--shadow-sm); transition: border-color .15s ease, transform .15s ease; }
+.quick-actions a:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-1px); }
+
+/* Mobile top bar, drawer and scrim (hidden on desktop) */
+.topbar, .scrim, .menu-btn, .topbar-brand { display: none; }
+
+@media (max-width: 900px) {
+  .shell { display: block; }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 58px;
+    padding: 0 12px;
+    background: var(--brand);
+    color: #fff;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .08);
+  }
+  .menu-btn {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: #fff;
+  }
+  .menu-btn:hover { background: rgba(255, 255, 255, .1); filter: none; }
+  .topbar-brand { display: block; font-weight: 700; font-size: 1rem; }
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    width: min(84vw, 300px);
+    height: 100dvh;
+    transform: translateX(-102%);
+    transition: transform .28s cubic-bezier(.2, .7, .2, 1), visibility .28s;
+    visibility: hidden;
+    box-shadow: 8px 0 32px rgba(0, 0, 0, .25);
+  }
+  .shell.nav-open .sidebar { transform: none; visibility: visible; }
+  .scrim { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(8, 20, 34, .45); opacity: 0; pointer-events: none; transition: opacity .28s ease; }
+  .shell.nav-open .scrim { opacity: 1; pointer-events: auto; }
+  .sidebar nav a { padding: 12px 12px; font-size: 1rem; }
+  .sidebar .brand { display: none; }
+
+  main { padding: 20px 16px 56px; }
+  .page-head { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 18px; padding-bottom: 14px; }
+  .page-head .actions { width: 100%; }
+  .page-head .actions > * { flex: 1 1 auto; }
+  h1 { font-size: 1.35rem; }
+  .card { padding: 16px; }
+  .stat-value { font-size: 1.5rem; }
+
+  /* Touch-friendly controls. 16px inputs stop iOS from zooming in on focus. */
+  button, .btn { min-height: 44px; padding: 10px 16px; }
+  button.small-btn, .btn.small-btn { min-height: 36px; }
+  input, select, textarea { min-height: 44px; font-size: 16px; }
+  textarea { min-height: 110px; }
+  .check input { width: 22px; height: 22px; }
+  .quick-actions a { min-height: 40px; }
+
+  /* Tables become stacked cards: each row is a card, the first cell is its title. */
+  .table-wrap { border: 0; background: transparent; box-shadow: none; overflow: visible; }
+  .table-wrap table, .table-wrap tbody { display: block; background: transparent; }
+  .table-wrap thead { display: none; }
+  .table-wrap tr {
+    display: block;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+  .table-wrap td { display: block; border: 0; padding: 3px 0; font-size: .92rem; overflow-wrap: anywhere; }
+  .table-wrap td:first-child { font-weight: 600; font-size: 1rem; padding-bottom: 6px; }
+  .table-wrap td:empty { display: none; }
+  .table-wrap tbody tr:hover { background: #fff; }
+
+  .login-card { padding: 28px 22px 24px; }
+}
+
+@media (max-width: 380px) {
+  main { padding-left: 12px; padding-right: 12px; }
+  .grid.two { grid-template-columns: 1fr; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 
 @media print {

@@ -100,6 +100,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
       </PageHeader>
       <Flash msg={searchParams.msg} err={searchParams.err} />
 
+      <nav className="quick-actions" aria-label="Quick actions">
+        <Link href="/cases/new">Open case</Link>
+        <Link href="/hearings">Court diary</Link>
+        <Link href="/deadlines">Deadlines</Link>
+        <Link href="/inquiries">Enquiries</Link>
+        <Link href="/clients">Clients</Link>
+      </nav>
+
       {alerts.length > 0 && (
         <div className="card" style={{ borderColor: '#f5c2bd' }}>
           <h2>Management alerts</h2>
